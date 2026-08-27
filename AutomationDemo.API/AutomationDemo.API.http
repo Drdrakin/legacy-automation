@@ -1,0 +1,6 @@
+@AutomationDemo.API_HostAddress = http://localhost:5082
+
+GET {{AutomationDemo.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
