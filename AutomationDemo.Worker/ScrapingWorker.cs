@@ -1,10 +1,10 @@
-namespace AutomationDemo.Service;
+namespace AutomationDemo.Worker;
 
-public class Worker : BackgroundService
+public class ScrapingWorker : BackgroundService
 {
-    private readonly ILogger<Worker> _logger;
+    private readonly ILogger<ScrapingWorker> _logger;
 
-    public Worker(ILogger<Worker> logger)
+    public ScrapingWorker(ILogger<ScrapingWorker> logger)
     {
         _logger = logger;
     }

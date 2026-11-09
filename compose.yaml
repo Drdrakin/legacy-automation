@@ -1,7 +1,7 @@
 ﻿services:
-  automationdemo.service:
-    image: automationdemo.service
+  automationdemo.worker:
+    image: automationdemo.worker
     build:
       context: .
-      dockerfile: AutomationDemo.Service/Dockerfile
+      dockerfile: AutomationDemo.Worker/Dockerfile
 

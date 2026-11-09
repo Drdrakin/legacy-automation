@@ -8,6 +8,7 @@ FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["AutomationDemo.API/AutomationDemo.API.csproj", "AutomationDemo.API/"]
+COPY ["AutomationDemo.Infrastructure/AutomationDemo.Infrastructure.csproj", "AutomationDemo.Infrastructure/"]
 RUN dotnet restore "AutomationDemo.API/AutomationDemo.API.csproj"
 COPY . .
 WORKDIR "/src/AutomationDemo.API"
