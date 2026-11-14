@@ -12,15 +12,15 @@ Start with a small, working end-to-end flow (MVP). Grow the architecture only wh
 
 ```text
 AutomationDemo.sln
-├── AutomationDemo.API/             ASP.NET Core Web API (minimal APIs, OpenAPI)
+├── AutomationDemo.API/             ASP.NET Core Web API (controllers, OpenAPI)
 ├── AutomationDemo.Worker/          .NET Worker Service (BackgroundService) + Playwright
 ├── AutomationDemo.Infrastructure/  EF Core persistence (DbContext, configurations, migrations)
 └── compose.yaml                    Docker Compose
 ```
 
-- Target framework: **.NET 9** (`net9.0`) for all projects. Nullable and implicit usings are enabled.
+- Target framework: **.NET 10** (`net10.0`, current LTS) for all projects, pinned by `global.json`. Nullable and implicit usings are enabled. (.NET 8 and 9 reached end of support on 2026-11-10.)
 - Suggested folders as the code grows (a guide, not a requirement):
-  - API: `Endpoints/` (or `Controllers/`), `Contracts/` (request/response DTOs), `Services/`
+  - API: `Controllers/`, `Contracts/` (request/response DTOs), `Services/`
   - Worker: `ScrapingWorker.cs` (the `BackgroundService`), `Scraping/` (Playwright flows), `Scraping/Pages/` (page objects), `ApiClient/`, `Models/`
   - Infrastructure: `Persistence/AppDbContext.cs`, `Persistence/Configurations/`, `Persistence/Migrations/`, `DependencyInjection.cs`
   - Tests (when added): `tests/AutomationDemo.Api.Tests/`, `tests/AutomationDemo.Worker.Tests/` (xUnit)
@@ -60,17 +60,29 @@ AutomationDemo.Worker ──HTTP/REST only─────▶  AutomationDemo.API
 - Settings (target URL, schedule, API base URL, headless, timeouts) come from `appsettings.json` / environment variables via the Options pattern. No hard-coded URLs or secrets.
 
 ### API (`AutomationDemo.API`)
+- Uses **controllers** (`ControllerBase` + `[ApiController]`, attribute routing), registered with `AddControllers()` / `MapControllers()`. Do not mix in minimal-API `MapGet`/`MapPost` endpoints.
+- Routes are REST-style: plural nouns, no verbs in the URL; the HTTP method is the verb (e.g. `POST /api/scraped-items` receives a batch, `GET /api/scraped-items` lists). Prefix with `/api`.
+- Services are injected through constructors (registered in `Program.cs`) and never created with `new`. Services return plain data/results; only controllers produce `IActionResult` / HTTP status codes.
 - Exposes endpoints to receive scraped items and to query stored data and execution history.
 - Validates input, applies business rules, and returns clear status codes and problem details on errors.
 - Registers Infrastructure services through an extension method (e.g. `builder.Services.AddInfrastructure(configuration)`).
-- Remove the template `weatherforecast` endpoint once real endpoints exist.
 
 ### Infrastructure (`AutomationDemo.Infrastructure`)
 - Holds the EF Core `DbContext`, entity configurations (`IEntityTypeConfiguration<T>`), and migrations.
 - Exposes a single DI extension method for the API to call.
 - Connection strings come from configuration, never from code.
 
-## Initial data model (proposal, adjust to the chosen site)
+## Target website
+
+- **Site:** Web Scraper's "Test site with log-in": https://webscraper.io/test-sites/website-state-setup (fictional classic-car catalog built for scraping practice).
+- **Access:** the site requires a logged-in session. The Worker logs in first, then scrapes; reusing the session (Playwright storage state) is a good showcase.
+- **Structure:** listing with `?page=N` pagination (~17 pages, 6 items per page), make category pages (`/website-state-setup/<Make>`), product pages (`/test-sites/product/<slug>-<id>`).
+- **Fields visible on the listing cards:** title (make + model + year), tagline, year, country of origin, mileage (km, formatted like `104 338`), price (USD), status (`Available` / `Reserved` / `Sold`), product id in the URL slug (e.g. `c001`), product URL, thumbnail image URL.
+- The product id (`c001`…) is the natural `ExternalId`.
+- Check the site's `robots.txt` and terms before scraping product detail pages; keep request rates low.
+- The Worker normalizes raw text (e.g. mileage `"104 338"` → `104338`, price text → `decimal`) before sending; the API receives clean, typed values.
+
+## Initial data model (proposal, finalize in code)
 
 ```text
 ScrapedItem
@@ -79,7 +91,8 @@ ScrapedItem
 - ExternalId
 - Title
 - Description
-- Price          (optional, depends on the site)
+- Price          (USD)
+- Site-specific: Year, CountryOfOrigin, MileageKm, Status
 - Url
 - ScrapedAt
 - CreatedAt
@@ -116,8 +129,8 @@ Later (do not build unless asked): periodic scheduling, pending-task endpoint, t
 
 | Area | Choice |
 |---|---|
-| Language / runtime | C# / .NET 9 |
-| API | ASP.NET Core Web API |
+| Language / runtime | C# / .NET 10 (LTS) |
+| API | ASP.NET Core Web API (controllers) |
 | Browser automation | Microsoft.Playwright |
 | Background execution | Worker Service / `BackgroundService` |
 | Communication | HTTP/REST with `HttpClient` |
@@ -129,8 +142,8 @@ Later (do not build unless asked): periodic scheduling, pending-task endpoint, t
 
 ## Open decisions (ask before assuming)
 
-- Target website and which fields to extract.
-- Database: SQL Server or PostgreSQL.
+- Whether to also scrape product detail pages (check robots.txt first).
+- Database: SQL Server or PostgreSQL (PostgreSQL suggested).
 - Trigger: schedule, API endpoint, or both.
 - Whether the API hands tasks to the Worker or the Worker runs a fixed routine in the MVP.
 - Authentication between Worker and API.
@@ -138,6 +151,8 @@ Later (do not build unless asked): periodic scheduling, pending-task endpoint, t
 
 ## Known pending items in the current code
 
+- The `.csproj` files still target `net9.0` and reference 9.0.x packages; retarget to `net10.0` and update package versions. Dockerfiles must move to the 10.0 images too.
+- `global.json` pins `10.0.0`; prefer a real SDK band such as `10.0.100`.
 - The Worker Dockerfile still uses `mcr.microsoft.com/dotnet/runtime:9.0`, which has no browsers. It needs a Playwright-ready base image (matching the `Microsoft.Playwright` package version) or a browser install step.
 - `compose.yaml` only defines the Worker; the API and the database still need to be added.
 - Infrastructure contains only the template `Class1.cs` (no `DbContext` yet).

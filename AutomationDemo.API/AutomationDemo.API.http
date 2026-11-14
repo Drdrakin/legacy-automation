@@ -1,6 +1,36 @@
-@AutomationDemo.API_HostAddress = http://localhost:5082
+# Requests for AutomationDemo.API.
+# Pick the environment ("local" or "docker") in the selector at the top of this editor;
+# {{baseUrl}} is read from http-client.env.json next to this file.
+# Click the green ▶ next to a request to send it. "###" separates requests.
 
-GET {{AutomationDemo.API_HostAddress}}/weatherforecast/
+### Save a batch of scraped cars (sample values taken from the site's listing page)
+POST {{baseUrl}}/api/scraped-items/cars
+Content-Type: application/json
 Accept: application/json
 
-###
+[
+  {
+    "externalId": "c001",
+    "name": "Mercedes-Benz W123 280E",
+    "description": "Sample tagline",
+    "make": "Mercedes-Benz",
+    "year": 1955,
+    "mileageKm": 104338,
+    "price": 228511
+  },
+  {
+    "externalId": "c005",
+    "name": "Ferrari F40",
+    "description": "Raw Prancing Horse icon",
+    "make": "Ferrari",
+    "year": 1984,
+    "mileageKm": 141828,
+    "price": 277672
+  }
+]
+
+### Invalid request: body is not a list (should return 400)
+POST {{baseUrl}}/api/scraped-items/cars
+Content-Type: application/json
+
+{ "name": "not a list" }
