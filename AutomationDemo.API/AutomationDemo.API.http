@@ -16,7 +16,7 @@ Accept: application/json
     "make": "Mercedes-Benz",
     "year": 1955,
     "mileageKm": 104338,
-    "price": 228511
+    "basePrice": 228511
   },
   {
     "externalId": "c005",
@@ -25,12 +25,17 @@ Accept: application/json
     "make": "Ferrari",
     "year": 1984,
     "mileageKm": 141828,
-    "price": 277672
+    "basePrice": 277672
   }
 ]
 
-### Invalid request: body is not a list (should return 400)
+### Car without ExternalId (counted as an error, request still succeeds).
 POST {{baseUrl}}/api/scraped-items/cars
 Content-Type: application/json
 
-{ "name": "not a list" }
+[
+  {
+    "name" :"not a list"
+  }
+]
+

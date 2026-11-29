@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace AutomationDemo.API.Controllers;
 
 [ApiController]
-[Route("api/scraped-items")]
+[Route("api/scraped-items/")]
 public class ScrapedItemsController : ControllerBase
 {
     private readonly ScrapedCarsService _scrapedCarsService;
@@ -16,11 +16,11 @@ public class ScrapedItemsController : ControllerBase
     }
     
     [HttpPost]
-    [Route("/car")]
-    public async Task<IActionResult> SaveScrapItem(List<ScrapedCarDto> scraperDto)
+    [Route("cars")]
+    public IActionResult SaveScrapItem(List<ScrapedCarDto> scraperDto)
     {
-        var result = await _scrapedCarsService.SaveCar(scraperDto);
+        var result = _scrapedCarsService.SaveCar(scraperDto);
         
-        return Created("/api/scraped-items/car", result);
+        return Ok(result);
     }
 }
