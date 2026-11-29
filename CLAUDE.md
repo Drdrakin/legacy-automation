@@ -78,6 +78,8 @@ AutomationDemo.Worker ──HTTP/REST only─────▶  AutomationDemo.API
 - **Access:** the site requires a logged-in session. The Worker logs in first, then scrapes; reusing the session (Playwright storage state) is a good showcase.
 - **Structure:** listing with `?page=N` pagination (~17 pages, 6 items per page), make category pages (`/website-state-setup/<Make>`), product pages (`/test-sites/product/<slug>-<id>`).
 - **Fields visible on the listing cards:** title (make + model + year), tagline, year, country of origin, mileage (km, formatted like `104 338`), price (USD), status (`Available` / `Reserved` / `Sold`), product id in the URL slug (e.g. `c001`), product URL, thumbnail image URL.
+- **Fields on the product detail page** (`/test-sites/product/<slug>-<id>`): description, rarity rating (1–5 stars), "Vehicle Details" table (make, model, year, engine, drivetrain, power e.g. `245 HP`, country of origin, mileage, condition, exterior color, interior color, body style), tags, seller, last updated, availability. Interactive options: transmission (dropdown) and color options (buttons) that change the displayed price.
+- Color options are price **variants**, not a single fact; don't confuse them with the "Exterior Color" detail.
 - The product id (`c001`…) is the natural `ExternalId`.
 - Check the site's `robots.txt` and terms before scraping product detail pages; keep request rates low.
 - The Worker normalizes raw text (e.g. mileage `"104 338"` → `104338`, price text → `decimal`) before sending; the API receives clean, typed values.
@@ -142,7 +144,7 @@ Later (do not build unless asked): periodic scheduling, pending-task endpoint, t
 
 ## Open decisions (ask before assuming)
 
-- Whether to also scrape product detail pages (check robots.txt first).
+- Product detail pages: in scope (developer decision). Check robots.txt first. Color/transmission price variants: planned as a later milestone.
 - Database: SQL Server or PostgreSQL (PostgreSQL suggested).
 - Trigger: schedule, API endpoint, or both.
 - Whether the API hands tasks to the Worker or the Worker runs a fixed routine in the MVP.
@@ -151,9 +153,6 @@ Later (do not build unless asked): periodic scheduling, pending-task endpoint, t
 
 ## Known pending items in the current code
 
-- The `.csproj` files still target `net9.0` and reference 9.0.x packages; retarget to `net10.0` and update package versions. Dockerfiles must move to the 10.0 images too.
-- `global.json` pins `10.0.0`; prefer a real SDK band such as `10.0.100`.
-- The Worker Dockerfile still uses `mcr.microsoft.com/dotnet/runtime:9.0`, which has no browsers. It needs a Playwright-ready base image (matching the `Microsoft.Playwright` package version) or a browser install step.
 - `compose.yaml` only defines the Worker; the API and the database still need to be added.
 - Infrastructure contains only the template `Class1.cs` (no `DbContext` yet).
 - The Worker's `UserSecretsId` still mentions `AutomationDemo.Service`. It is only an identifier; changing it would orphan any existing local user secrets.
