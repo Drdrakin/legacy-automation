@@ -6,7 +6,7 @@ How to properly upgrade the .NET version of an entire solution with projects alr
 ### What I learned
 The .NET version of the projects is ruled by the .csproj files of each of them, and can be manually changed, however it requires an overall change in all the solution's projects. The first step is upgrading my systems SDK so I can properly upgrade them, doing this in the CLI proved to be easier, though that could be a personal preference. After upgrading .csproj and the Docker file of each project, I could find the exact version of the packages by running dotnet package search 'packageName'  --exact-match, this proved to be successful. Cleaning the solution of build files and rebuilding each project worked perfectly.
 
-### What I'd do differently
+### What I would do differently
 
 I would not waste time trying to search an automatic version match of the necessary packages to upgrade nor try to upgrade the package version by hand in the csproj file, changing the framework version directly in the csproj is fine, but it does not work as well with packages, It's better to search the correct version and upgrade manually in the CLI, less margin for error and faster.
 
@@ -22,3 +22,15 @@ Also changed the ExternalId property type from an int to a string since the webs
 ### What I would do differently
 
 Setting up Rider's IDE .http file with env variables from the get to, since it enabled me much easier debugging, and I bet it will pay off in the future of this project.
+
+## M2: Worker makes Http calls
+
+### What I learned
+
+In .NET 10.0 an HttpClass instance acts as a collection of settings that should be reused through the lifetime of an application for all http calls. The reason the documentation explicitly orients it to be used with *the life of an application* is because the same instance pools connections together and reuses them across requests. 
+
+This pooling has several implications in practice: First and foremost, It makes subsequential http requests faster for both the client and server since the TCP and TLS handshake process has already happened on the first call and is kept alive by default, and instead of created again, It is simply pulled from the connection pool mentioned before. So, for the sake of the argument let's say that the TCP and TLS handshake costs 50ms each, that means a 100ms if the client simply uses the right pattern.
+
+Also everytime an instance is Diposed, the TCP connection closes and keeps the client port on a TIME_WAIT, on my fedora linux system, this TIME_WAIT is 60 seconds of the port sleeping, and with a total of 28.000 logical ports on the overall system, it brings a hard limit: 460 new connections por seconds is the limitation while not pooling connections. Even though that is a lot of ports, I have worked in systems with enough workers in a server making http requests that far surpassed this number, thankfully they pooled connections :)
+
+As a bonus, the IHttpClientFactory interface handles of the weaknesses of the HttpClient, which is a lack of automatic DNS refreshing.
