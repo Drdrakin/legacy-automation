@@ -34,3 +34,10 @@ This pooling has several implications in practice: First and foremost, It makes 
 Also everytime an instance is Diposed, the TCP connection closes and keeps the client port on a TIME_WAIT, on my fedora linux system, this TIME_WAIT is 60 seconds of the port sleeping, and with a total of 28.000 logical ports on the overall system, it brings a hard limit: 460 new connections por seconds is the limitation while not pooling connections. Even though that is a lot of ports, I have worked in systems with enough workers in a server making http requests that far surpassed this number, thankfully they pooled connections :)
 
 As a bonus, the IHttpClientFactory interface handles of the weaknesses of the HttpClient, which is a lack of automatic DNS refreshing.
+
+I opted for a design where the worker and API has their own objects, since I don't want their projects to share references or depend on each other to run and be deployed.
+
+### What I would do differently
+
+For starters, I would seriously trust the native methods for client HTTP and application/lifetime scopes, since those helped a lot and their setup proved to be intuitive and simple, much more than a standalone implementation which is what I'm used to do in older frameworks...
+
