@@ -4,9 +4,9 @@ namespace AutomationDemo.API.Services;
 
 public class ScrapedCarsService
 {
-    public CarResponseDto SaveCar(List<ScrapedCarDto> scrapperDto)
+    public responseCarDTO SaveCar(List<ScrapedCarDto> scrapperDto)
     {
-        var response = new CarResponseDto();
+        var response = new responseCarDTO();
 
         foreach (var car in scrapperDto)
         {

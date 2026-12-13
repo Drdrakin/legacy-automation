@@ -1,5 +1,6 @@
 using AutomationDemo.Worker.ApiClient.ScrapedItems;
 using AutomationDemo.Worker.Mocks;
+using AutomationDemo.Worker.Scraping;
 
 namespace AutomationDemo.Worker;
 
@@ -11,23 +12,26 @@ public class ScrapingWorker : BackgroundService
 {
     private readonly ILogger<ScrapingWorker> _logger;
     private readonly ScrapedItemsApiClient _apiClient;
+    private readonly CarScraper _carScraper;
     private readonly IHostApplicationLifetime _lifetime;
 
     public ScrapingWorker(
         ILogger<ScrapingWorker> logger,
         ScrapedItemsApiClient apiClient,
-        IHostApplicationLifetime lifetime)
+        IHostApplicationLifetime lifetime,
+        CarScraper carScraper)
     {
         _logger = logger;
         _apiClient = apiClient;
         _lifetime = lifetime;
+        _carScraper = carScraper;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         try
         {
-            var cars = FakeCars.Create();
+            var cars = await _carScraper.ScrapeCars(stoppingToken);
             _logger.LogInformation("Run started, sending {Count} cars", cars.Count);
 
             var result = await _apiClient.SendCarsAsync(cars, stoppingToken);

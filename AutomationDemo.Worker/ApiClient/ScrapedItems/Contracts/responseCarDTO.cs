@@ -1,6 +1,6 @@
-namespace AutomationDemo.API.DTO;
+namespace AutomationDemo.Worker.DTO;
 
-public class CarResponseDto
+public class responseCarDTO
 {
     public int ItemsTotal { get; set; }
     public int ItemsSaved { get; set; }

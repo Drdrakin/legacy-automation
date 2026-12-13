@@ -8,7 +8,7 @@ namespace AutomationDemo.Worker.Mocks;
 /// Delete this class once the scraper produces real data.
 /// </summary>
 public static class FakeCars
-{
+{ 
     public static List<ScrapedCarDto> Create() =>
     [
         // 1. Complete car: every field filled, like a successful detail-page scrape.

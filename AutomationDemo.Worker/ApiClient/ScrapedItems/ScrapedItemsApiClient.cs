@@ -9,7 +9,7 @@ public class ScrapedItemsApiClient
 
     public ScrapedItemsApiClient(HttpClient http) => _http = http; // already has BaseAddress + Timeout
 
-    public async Task<CarResponseDTO> SendCarsAsync(List<ScrapedCarDto> carsDto, CancellationToken cancellationToken = default)
+    public async Task<responseCarDTO> SendCarsAsync(List<ScrapedCarDto> carsDto, CancellationToken cancellationToken = default)
     {
         using HttpResponseMessage response = await _http.PostAsJsonAsync("api/scraped-items/cars", carsDto, cancellationToken);
 
@@ -17,7 +17,7 @@ public class ScrapedItemsApiClient
 
         // A null result means the API answered 2xx with a "null" JSON body, which breaks its contract.
         // An empty body makes ReadFromJsonAsync throw a JsonException, which the caller also logs as a failure.
-        return await response.Content.ReadFromJsonAsync<CarResponseDTO>(cancellationToken)
+        return await response.Content.ReadFromJsonAsync<responseCarDTO>(cancellationToken)
                ?? throw new InvalidOperationException(
                    $"The API returned {(int)response.StatusCode} with no result body for POST api/scraped-items/cars.");
     }

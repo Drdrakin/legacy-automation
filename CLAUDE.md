@@ -48,6 +48,9 @@ AutomationDemo.Worker ──HTTP/REST only─────▶  AutomationDemo.API
 ### Worker (`AutomationDemo.Worker`)
 - Runs the scraping flow on a schedule or on demand.
 - Uses **Microsoft.Playwright** (not Selenium) to open the target site, navigate, and extract data.
+- **Browser lifecycle lives in one class only (`BrowserSession`, an `IAsyncDisposable`).** It launches Playwright and the browser, applies the browser options (headless, slow-mo, timeouts), creates the `IBrowserContext`, hands out an `IPage`, and disposes everything in reverse order. It knows **nothing about the target website**: no URLs, no selectors, no site flows.
+  - Do **not** wrap Playwright's API (no `GetText(selector)` / `Click(selector)` helper methods). Code that works with the site uses `IPage` and Playwright locators directly.
+  - Callers own its lifetime: `await using var session = await BrowserSession.CreateAsync(options, cancellationToken);`
 - Playwright guidelines:
   - Use locators (`Page.Locator`, `GetByRole`, `GetByText`, etc.) and rely on Playwright's auto-waiting. Avoid fixed `Task.Delay` waits and fragile CSS/XPath chains.
   - Create one `IPlaywright`/`IBrowser` per run (or reuse safely) and always dispose them; use a fresh `IBrowserContext` per run.
